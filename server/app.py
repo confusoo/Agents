@@ -8,6 +8,8 @@ from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel, Field
 
 app = FastAPI(title="Agent Exchange API", version="0.1.0")
+from .catalog import router as catalog_router
+app.include_router(catalog_router)
 app.add_middleware(CORSMiddleware, allow_origins=["http://127.0.0.1:5173", "http://localhost:5173"], allow_methods=["GET", "POST"], allow_headers=["Content-Type"])
 CONFIG = Path(os.getenv("AGENT_EXCHANGE_CONFIG", Path.home() / ".agent-exchange" / "llm.json"))
 class LLMConfig(BaseModel):
