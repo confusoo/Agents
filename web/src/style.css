@@ -8,3 +8,12 @@
 [data-theme=dark] :is(.navitem.active,.typebadge,.tag,.feature,.callout,.previewpanel pre,.shotapp,.installsteps,.path code,.filters button.selected,.navitem:hover,.secondary:hover){background:#314238;color:#d4ede0}
 @media(max-width:850px){.sidebar{position:static;width:auto;padding:10px}.brand{padding:3px 6px 10px}.sidesection{flex-direction:row;overflow-x:auto}.sidesection>.eyebrow,.sidebottom,.topright>.iconbutton{display:none}.navitem{flex:none}.main{margin:0}.topbar{padding:0 12px}.content{padding:20px 14px}.catalog,.studio-grid,.detailcolumns{grid-template-columns:1fr 1fr}.welcome{padding:24px}.welcomecards{display:none}.topright{gap:6px}}
 @media(max-width:600px){.studio-grid,.detailcolumns,.screenshots{grid-template-columns:1fr}.searchrow,.detailhero{flex-wrap:wrap}.welcome h1{font-size:30px}.bottomfeature,.facts,.settingsactions{flex-wrap:wrap}.facts{grid-template-columns:1fr 1fr;gap:12px}.brand{font-size:15px}.topbar .crumb{max-width:38%}.settingscard{padding:16px}}
+
+.publishing fieldset{display:grid;gap:14px;border:0;padding:0;margin:0;min-width:0}
+.publishing-actions,.publishing-row{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin:16px 0}
+.publishing-row{justify-content:space-between}
+.publishing-row p{margin:4px 0}
+.publishing-shot img,.listing-shot img{display:block;width:100%;height:auto;border-radius:12px}
+.listing-shot{margin:0;min-width:0}
+.listing-shot figcaption{margin-top:8px}
+.publishing pre{white-space:pre-wrap;overflow-wrap:anywhere}
