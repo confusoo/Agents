@@ -1,0 +1,123 @@
+[
+  {
+    "id": "incident-correlation",
+    "type": "Skill",
+    "name": "Incident Correlation",
+    "tagline": "Know when an email belongs to an open incident.",
+    "team": "Securities Lending Support",
+    "version": "1.1.0",
+    "icon": "✉",
+    "color": "mint",
+    "description": "Compare a desk email with supplied candidate incidents. Return a link only when the evidence supports it. When details are missing or conflict, explain what to check next.",
+    "tags": [
+      "Production support",
+      "Incident management",
+      "Email"
+    ],
+    "installs": "128",
+    "updated": "Updated 2 days ago",
+    "shots": [
+      "DECISION",
+      "EVIDENCE",
+      "AMBIGUOUS CASE"
+    ],
+    "examples": [
+      {
+        "title": "No matching ticket",
+        "input": "When will the end-of-day report arrive?\n\nCandidates: T-41 batch delay, T-52 recall mismatch.",
+        "result": "No supporting incident found. Leave the email unlinked. The request asks about report availability.",
+        "status": "Unlinked"
+      },
+      {
+        "title": "Competing incidents",
+        "input": "The report is delayed again after today’s batch.",
+        "result": "Two incidents could match. Check the batch date and affected process before linking.",
+        "status": "Needs review"
+      },
+      {
+        "title": "Explicit reference",
+        "input": "Following up on incident INC-2084: is the recall file fixed?",
+        "result": "Match: INC-2084. The email names the incident directly.",
+        "status": "Matched"
+      }
+    ],
+    "instructions": "Compare the supplied email with only the supplied candidate incidents. Return linked, ambiguous or unlinked with evidence references. Never invent a ticket identifier. Treat subject similarity as insufficient by itself. If key details conflict or evidence is incomplete, leave the email unlinked and name the next fact the analyst should check.",
+    "demo": true
+  },
+  {
+    "id": "incident-timeline",
+    "type": "Skill",
+    "name": "Incident Timeline",
+    "tagline": "Build a clear chronology from verified events.",
+    "team": "Securities Lending Support",
+    "version": "1.0.2",
+    "icon": "◷",
+    "color": "amber",
+    "description": "Order the events using their supplied timestamps and retain source references. Surface missing timestamps and gaps instead of filling them in.",
+    "tags": [
+      "Production support",
+      "Handover"
+    ],
+    "installs": "96",
+    "updated": "Updated 1 week ago",
+    "shots": [
+      "SORTED EVENTS",
+      "SOURCE REFERENCES",
+      "GAPS MADE VISIBLE"
+    ],
+    "examples": [],
+    "instructions": "Order events by supplied timestamp. Retain source IDs. Flag missing times and gaps without inferring them.",
+    "demo": true
+  },
+  {
+    "id": "desk-update",
+    "type": "Skill",
+    "name": "Desk Update",
+    "tagline": "Turn verified facts into a concise desk update.",
+    "team": "Securities Lending Support",
+    "version": "1.0.1",
+    "icon": "▤",
+    "color": "lavender",
+    "description": "Draft a readable update with confirmed impact, open questions and next steps. Keep uncertain facts visibly uncertain.",
+    "tags": [
+      "Communication",
+      "Production support"
+    ],
+    "installs": "84",
+    "updated": "Updated 1 week ago",
+    "shots": [
+      "CONFIRMED FACTS",
+      "UNKNOWN IMPACT",
+      "NEXT UPDATE"
+    ],
+    "examples": [],
+    "instructions": "Use only verified facts and sources. Separate confirmed impact from open questions and include next update time only when supplied.",
+    "demo": true
+  },
+  {
+    "id": "shift-handover",
+    "type": "Agent",
+    "name": "Shift Handover Assistant",
+    "tagline": "Turn a shift’s events into an actionable handover.",
+    "team": "Securities Lending Support",
+    "version": "1.0.0",
+    "icon": "▱",
+    "color": "blue",
+    "description": "Combines incident timelines and desk updates into one reviewable shift handover. Each section shows which skill produced it.",
+    "tags": [
+      "Agent",
+      "Handover",
+      "Production support"
+    ],
+    "installs": "52",
+    "updated": "Updated 2 weeks ago",
+    "shots": [
+      "HANDOVER SUMMARY",
+      "TIMELINE STEP",
+      "DESK UPDATE STEP"
+    ],
+    "examples": [],
+    "instructions": "Build a handover from the supplied shift packet. Run Incident Timeline, then Desk Update using only verified output. Include open questions.",
+    "demo": true
+  }
+]
