@@ -1,4 +1,5 @@
-import os, secrets, time
+import os, tempfile, time
+import json
 from pathlib import Path
 from urllib.parse import urlparse
 import httpx
@@ -10,15 +11,18 @@ app = FastAPI(title="Agent Exchange API", version="0.1.0")
 app.add_middleware(CORSMiddleware, allow_origins=["http://127.0.0.1:5173", "http://localhost:5173"], allow_methods=["GET", "POST"], allow_headers=["Content-Type"])
 CONFIG = Path(os.getenv("AGENT_EXCHANGE_CONFIG", Path.home() / ".agent-exchange" / "llm.json"))
 class LLMConfig(BaseModel):
+    agent_name: str = Field(default="Skill editor", min_length=1, max_length=120)
+    agent_instructions: str = Field(default="Revise reusable skill instructions for clarity and accuracy. Preserve facts, constraints and the intended output. Return only the revised instructions.", min_length=1, max_length=12000)
+    agent_model: str = Field(default="", max_length=200)
     endpoint: str = Field(max_length=500)
     model: str = Field(max_length=200)
     api_key: str = Field(default="", max_length=2000)
 
 
 def read_config():
-    if not CONFIG.exists(): return {"endpoint":"", "model":"", "api_key":""}
+    if not CONFIG.exists(): return LLMConfig(endpoint="", model="").model_dump()
     try: return LLMConfig.model_validate_json(CONFIG.read_text()).model_dump()
-    except Exception: return {"endpoint":"", "model":"", "api_key":""}
+    except Exception: return LLMConfig(endpoint="", model="").model_dump()
 
 def check_endpoint(endpoint: str):
     parsed=urlparse(endpoint)
@@ -33,7 +37,7 @@ def health(): return {"ok":True,"service":"Agent Exchange","config_present":bool
 @app.get("/api/settings")
 def get_settings():
     cfg=read_config()
-    return {"endpoint":cfg["endpoint"],"model":cfg["model"],"key_configured":bool(cfg["api_key"])}
+    return {**{k:v for k,v in cfg.items() if k != "api_key"}, "key_configured":bool(cfg["api_key"])}
 
 @app.post("/api/settings")
 def save_settings(config: LLMConfig):
@@ -41,17 +45,16 @@ def save_settings(config: LLMConfig):
     if endpoint: check_endpoint(endpoint)
     CONFIG.parent.mkdir(parents=True,exist_ok=True)
     prior=read_config()
-    updated={"endpoint":endpoint,"model":config.model.strip(),"api_key":config.api_key or prior["api_key"]}
-    temp=CONFIG.with_suffix(".tmp")
-    temp.write_text(LLMConfig(**updated).model_dump_json())
-    try: os.chmod(temp,0o600)
-    except OSError: pass
-    temp.replace(CONFIG)
-    return {"ok":True,"endpoint":updated["endpoint"],"model":updated["model"],"key_configured":bool(updated["api_key"])}
+    saved_key = prior["api_key"] if prior["endpoint"] == endpoint else ""
+    updated = config.model_copy(update={"endpoint": endpoint, "model": config.model.strip(), "api_key": config.api_key or saved_key})
+    with tempfile.NamedTemporaryFile(mode="w", dir=CONFIG.parent, delete=False) as temp:
+        temp.write(updated.model_dump_json())
+    Path(temp.name).replace(CONFIG)
+    return {"ok": True}
 
 @app.post("/api/settings/test")
 async def test_settings(config: LLMConfig):
-    saved=read_config(); endpoint=(config.endpoint or saved["endpoint"]).strip().rstrip("/"); model=(config.model or saved["model"]).strip(); key=config.api_key or saved["api_key"]
+    saved=read_config(); endpoint=(config.endpoint or saved["endpoint"]).strip().rstrip("/"); model=(config.model or saved["model"]).strip(); key=config.api_key or (saved["api_key"] if endpoint == saved["endpoint"] else "")
     if not endpoint or not model: raise HTTPException(400,"Enter the endpoint and model name first.")
     check_endpoint(endpoint)
     if not key: raise HTTPException(400,"Enter an API key first.")
@@ -76,3 +79,36 @@ def package_skill(skill_id: str):
     if skill_id not in safe: raise HTTPException(404,"Skill package not found.")
     name,instructions=safe[skill_id]
     return PlainTextResponse(f"---\nname: {name}\ndescription: A reviewed support skill.\ncompatibility: OpenCode\n---\n\n{instructions}\n",media_type="text/markdown",headers={"Content-Disposition":f'attachment; filename="{skill_id}-SKILL.md"'})
+
+
+class Revision(BaseModel):
+    draft: str = Field(min_length=1, max_length=40000)
+    request: str = Field(min_length=1, max_length=4000)
+
+
+@app.post("/api/studio/revise")
+async def revise(body: Revision):
+    config = read_config()
+    endpoint = config["endpoint"]
+    model = config["agent_model"].strip() or config["model"]
+    if not endpoint or not model:
+        raise HTTPException(400, "Save an endpoint and model in Config first.")
+    check_endpoint(endpoint)
+    url = endpoint if endpoint.endswith("/chat/completions") else endpoint + "/chat/completions"
+    headers = {"Authorization": "Bearer " + config["api_key"]} if config["api_key"] else {}
+    messages = [
+        {"role": "system", "content": config["agent_name"] + "\n" + config["agent_instructions"]},
+        {"role": "user", "content": json.dumps({"draft": body.draft, "requested_change": body.request})},
+    ]
+    try:
+        async with httpx.AsyncClient(timeout=90, follow_redirects=False) as client:
+            response = await client.post(url, headers=headers, json={"model": model, "messages": messages, "stream": False})
+            response.raise_for_status()
+            proposal = response.json()["choices"][0]["message"]["content"]
+            if not isinstance(proposal, str) or not proposal.strip():
+                raise ValueError()
+    except httpx.HTTPStatusError as exc:
+        raise HTTPException(502, f"The model gateway returned HTTP {exc.response.status_code}. Check Config.")
+    except (httpx.RequestError, ValueError, KeyError, IndexError, TypeError):
+        raise HTTPException(502, "The model was unreachable or returned an unreadable revision.")
+    return {"proposal": proposal.strip(), "agent": config["agent_name"], "model": model}

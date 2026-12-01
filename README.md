@@ -27,7 +27,7 @@ Requirements: Node.js 20+ and Python 3.10+.
    npm run dev
    ```
 
-4. Open http://127.0.0.1:5173. Settings lets you enter an OpenAI compatible base URL, model identifier and API key. Save, then run **Test connection** from the machine that can reach the model.
+4. Open http://127.0.0.1:5173. Config lets you enter an OpenAI compatible base URL, model identifier and API key. Save, then run **Test connection** from the machine that can reach the model.
 
 The API key is stored by the backend under the current user's home directory in `.agent-exchange/llm.json` with owner-only file permissions where supported. It is not returned to the browser. The connection test sends one short synthetic prompt to `/chat/completions` and has a 25-second timeout. For remote endpoints the app requires HTTPS. Localhost endpoints may use HTTP. Do not enter credentials inside the endpoint URL.
 
@@ -39,7 +39,7 @@ The API key is stored by the backend under the current user's home directory in 
 - Settings for endpoint, model, key, save and connection test
 - Downloadable OpenCode skill files and install guidance
 
-The listing examples and team review indicators are illustrative seed content, not actual BNP approvals. The Studio can draft and edit instructions in the demo; model-assisted generation needs a configured running API backend and is the next integration step.
+The listing examples and team review indicators are illustrative seed content, not actual BNP approvals. The Studio can draft and edit instructions in the demo; Studio sends revision requests to the configured OpenAI-compatible API. In Config, set the revision agent name and system instructions, and optionally override the model with a gateway-exposed agent ID. In Studio, enter the current draft and requested change, then use **Revise with local AI** and review the proposal before applying it. Dark theme is available in the header and is remembered by this browser.
 
 ## Build
 
