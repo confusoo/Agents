@@ -46,3 +46,23 @@ The listing examples and team review indicators are illustrative seed content, n
 ```powershell
 npm run build
 ```
+
+## Add a product
+
+Open **Discover → Add a product**. Choose Skill or Agent, add a product
+name, and select **Save draft**. Open it again from **Studio → My products**.
+Write the instructions or import a Markdown file, fill in the store listing,
+and optionally add screenshots and examples. **Preview listing** opens the
+marketplace detail view. **Download saved package** exports the last saved draft.
+
+Select **Submit for review** when ready. In Studio, switch **Demo account**
+to **Reviewer** to open the review queue. Approve and publish the release or
+request changes with feedback. Switch back to **Contributor** to act on
+feedback or start a new version. Published listings appear in Discover with a
+stable product link. The prior release stays live while an update is in review.
+
+The pilot saves its catalog in `~/.agent-exchange/catalog.sqlite3`. Set
+`AGENT_EXCHANGE_CATALOG` to use a different file. Demo accounts are intended
+for the local pilot. Set `AGENT_EXCHANGE_DEMO_ACCOUNTS=0` to disable demo sign-in.
+A shared deployment needs an approved identity provider and role mapping before
+enabling contributions or reviews.
